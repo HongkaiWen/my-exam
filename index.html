@@ -631,7 +631,7 @@
             <h2>📝 选择测试题目数量</h2>
             <div class="question-count">
                 <button onclick="adjustCount(-1)">-</button>
-                <input type="number" id="questionCount" value="10" min="1" max="400">
+                <input type="number" id="questionCount" value="400" min="1" max="400">
                 <button onclick="adjustCount(1)">+</button>
             </div>
             <p style="color: #666; font-size: 14px;">可选择的题目范围: 1 - <span id="totalQuestionsCount">400</span></p>
@@ -658,6 +658,9 @@
             <div class="action-buttons">
                 <button class="action-btn show-hint-btn" onclick="showHint()" id="hintBtn">🔍 显示提示</button>
                 <button class="action-btn submit-btn" onclick="submitAnswer()" id="submitBtn">提交答案</button>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button onclick="finishQuiz()" style="background: #f44336; color: white; border: none; padding: 10px 30px; border-radius: 20px; cursor: pointer; font-size: 14px;">🚪 提前交卷</button>
             </div>
         </div>
 
@@ -761,8 +764,7 @@
         function initQuestionCount() {
             document.getElementById('totalQuestionsCount').textContent = questionBank.length;
             document.getElementById('questionCount').max = questionBank.length;
-            const defaultCount = Math.min(10, Math.floor(questionBank.length / 2));
-            document.getElementById('questionCount').value = Math.max(1, defaultCount);
+            document.getElementById('questionCount').value = questionBank.length;
         }
 
         window.onload = function() {
@@ -912,6 +914,28 @@
                 showResults();
             } else {
                 showQuestion();
+            }
+        }
+
+        function finishQuiz() {
+            const answeredCount = userAnswers.filter(a => a !== null).length;
+            const unansweredCount = currentQuestions.length - answeredCount;
+            
+            if (unansweredCount > 0) {
+                showModal('提前交卷', `你还有 ${unansweredCount} 道题未作答，确定要交卷吗？`, function() {
+                    for (let i = 0; i < userAnswers.length; i++) {
+                        if (userAnswers[i] === null) {
+                            userAnswers[i] = {
+                                selected: null,
+                                correct: currentQuestions[i].answer,
+                                isCorrect: false
+                            };
+                        }
+                    }
+                    showResults();
+                });
+            } else {
+                showResults();
             }
         }
 
